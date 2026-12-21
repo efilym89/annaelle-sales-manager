@@ -1818,23 +1818,28 @@ details p {
 }
 
 .salary-line {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
+  container-type: inline-size;
   margin: 18px 0 24px;
   color: var(--rose-dark);
+  font-family: var(--serif);
 }
 
 .salary-line strong {
-  font-family: var(--serif);
-  font-size: clamp(30px, 4vw, 48px);
+  display: block;
+  font-size: clamp(1.625rem, 3.6vw, 2.75rem);
+  font-size: clamp(1.625rem, 10cqi, 3rem);
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
 .salary-line span {
-  color: var(--muted);
-  font-size: 13px;
+  display: block;
+  margin-top: 6px;
+  font-size: 1.125rem;
+  font-size: clamp(1.125rem, 5cqi, 1.5rem);
+  font-weight: 500;
+  line-height: 1.25;
 }
 
 .hero-role .social-proof {
@@ -2453,13 +2458,7 @@ fieldset.field {
   }
 
   .salary-line {
-    display: block;
     margin: 14px 0 20px;
-  }
-
-  .salary-line span {
-    display: block;
-    margin-top: 6px;
   }
 
   .hero-action {
