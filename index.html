@@ -2301,24 +2301,34 @@ fieldset.field {
 .form-note {
   margin: -7px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 13px;
+  line-height: 1.5;
   text-align: center;
 }
 
 .application-handoff {
   display: grid;
+  min-width: 0;
   gap: 12px;
   padding: 16px;
   border: 1px solid var(--line-strong);
   border-radius: 18px;
   background: var(--paper);
+  scroll-margin-top: 24px;
 }
 
 .application-handoff[hidden] { display: none; }
-.application-handoff p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.application-handoff .handoff-actions { display: grid; gap: 8px; }
-.application-handoff textarea { min-height: 170px; font-size: 12px; }
-.application-handoff .handoff-status { color: var(--rose-dark); }
+.application-handoff p { margin: 0; font-size: 14px; line-height: 1.5; }
+.application-handoff .handoff-status { color: var(--rose-dark); font-size: 17px; font-weight: 650; }
+.application-handoff .handoff-chat,
+.application-handoff .handoff-copy { display: grid; min-width: 0; gap: 10px; }
+.application-handoff .handoff-hint { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.application-handoff .field { min-width: 0; }
+.application-handoff textarea { min-width: 0; min-height: 148px; font-size: 16px; user-select: text; }
+.application-handoff .btn-outline { border: 1px solid var(--line-strong); }
+.application-handoff[data-state="manual"] .handoff-copy { order: 1; }
+.application-handoff[data-state="manual"] .handoff-chat { order: 2; }
+.application-form:has(.application-handoff:not([hidden])) > .form-note { display: none; }
 
 
 .vacancy-footer {
@@ -2384,6 +2394,10 @@ fieldset.field {
   .application,
   #top {
     scroll-margin-top: calc(78px + env(safe-area-inset-top));
+  }
+
+  html:not(.is-embedded) .application-handoff {
+    scroll-margin-top: calc(96px + env(safe-area-inset-top));
   }
 
   .site-header {
@@ -3190,7 +3204,7 @@ html.is-embedded .mobile-apply {
       <div class="application-copy">
         <p class="section-kicker">Короткая анкета</p>
         <h2>Станьте частью команды Annaelle</h2>
-        <p>Рассматриваем кандидатов с подтверждённым опытом работы в продажах от 3 лет. Укажите основные данные и сведения об опыте. После заполнения откроется наш HR-бот в Telegram. Отправьте анкету и резюме в его чат.</p>
+        <p>Рассматриваем кандидатов с подтверждённым опытом работы в продажах от 3 лет. Заполните анкету, затем отправьте её и резюме в Telegram нашему HR-боту.</p>
         <ul class="application-points">
           <li>Укажите компании, периоды работы и результаты продаж</li>
           <li>Мы внимательно читаем каждую анкету</li>
@@ -3285,19 +3299,22 @@ html.is-embedded .mobile-apply {
           <span>Я согласна на обработку указанных данных для рассмотрения моей кандидатуры и связи со мной по вакансии.</span>
         </label>
         <p class="form-status" id="form-status" role="alert" aria-live="polite"></p>
-        <button class="btn btn-filled" type="submit"><span class="brand-star" aria-hidden="true"></span><span>Стать частью команды</span></button>
-        <p class="form-note">Откроется HR-бот. Если текст не появился, скопируйте анкету ниже и отправьте её в чат. Резюме пришлите следующим сообщением.</p>
+        <button class="btn btn-filled" type="submit"><span class="brand-star" aria-hidden="true"></span><span>Подготовить анкету</span></button>
+        <p class="form-note">Скопируем текст анкеты и покажем ссылку на HR-бота. Отклик нужно отправить в Telegram.</p>
         <div class="application-handoff" id="application-handoff" hidden>
-          <p>Если бот попросит нажать «Старт», нажмите его, затем вставьте анкету в чат и отправьте. После этого пришлите резюме.</p>
-          <div class="handoff-actions">
-            <button class="btn btn-outline" id="copy-application" type="button">Скопировать анкету</button>
-            <a class="btn btn-filled" id="open-telegram" href="https://t.me/annaelle_hr_bot" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
-          </div>
-          <label class="field">
-            <span>Ваша анкета для Telegram</span>
-            <textarea id="application-message" rows="8" readonly></textarea>
-          </label>
           <p class="handoff-status" id="handoff-status" role="status" aria-live="polite"></p>
+          <div class="handoff-chat">
+            <p>Откройте чат с HR-ботом. Если появится кнопка «Старт», нажмите её. Вставьте анкету и отправьте. Следом прикрепите резюме.</p>
+            <a class="btn btn-filled" id="open-telegram" href="https://t.me/annaelle_hr_bot" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
+            <p class="handoff-hint">Если ссылка не открывается, найдите <strong>@annaelle_hr_bot</strong> в поиске Telegram.</p>
+          </div>
+          <div class="handoff-copy">
+            <label class="field">
+              <span>Ваша анкета для Telegram</span>
+              <textarea id="application-message" rows="6" readonly></textarea>
+            </label>
+            <button class="btn btn-outline" id="copy-application" type="button">Скопировать анкету</button>
+          </div>
         </div>
         <input type="hidden" name="utm_source">
         <input type="hidden" name="utm_campaign">
@@ -3407,24 +3424,51 @@ if (candidateForm) {
   const applicationHandoff = document.querySelector("#application-handoff");
   const applicationMessage = document.querySelector("#application-message");
   const handoffStatus = document.querySelector("#handoff-status");
-  const openTelegram = document.querySelector("#open-telegram");
+  let leadTracked = false;
+  let copyAttempt = 0;
+
+  const revealHandoff = () => {
+    if (window.self !== window.top) {
+      const top = applicationHandoff.getBoundingClientRect().top + window.scrollY;
+      window.parent.postMessage({ type: "annaelle-career-scroll", targetTop: Math.round(top) }, "*");
+    } else {
+      applicationHandoff.scrollIntoView({ block: "start" });
+    }
+  };
 
   const copyApplication = async () => {
     if (!(applicationMessage instanceof HTMLTextAreaElement) || !applicationMessage.value) return;
-    applicationMessage.focus();
+    const attempt = ++copyAttempt;
+    applicationHandoff.dataset.state = "manual";
+    handoffStatus.textContent = "Анкета готова. Скопируйте её перед переходом в Telegram.";
+    applicationMessage.focus({ preventScroll: true });
     applicationMessage.select();
     applicationMessage.setSelectionRange(0, applicationMessage.value.length);
+    applicationMessage.scrollTop = 0;
+    // The cross-origin Tilda frame may deny the asynchronous Clipboard API.
     let copied = false;
     try { copied = document.execCommand("copy"); } catch { /* Selectable text remains available. */ }
     if (!copied) {
+      let timeout;
       try {
-        await navigator.clipboard.writeText(applicationMessage.value);
-        copied = true;
+        copied = await Promise.race([
+          navigator.clipboard.writeText(applicationMessage.value).then(() => true),
+          new Promise(resolve => { timeout = setTimeout(() => resolve(false), 1500); })
+        ]);
       } catch { /* Keep the full text selected for manual copying. */ }
+      finally { clearTimeout(timeout); }
     }
-    if (handoffStatus) handoffStatus.textContent = copied
-      ? "Анкета скопирована. Если в Telegram нет текста, вставьте его в чат и отправьте."
-      : "Скопируйте выделенный текст анкеты, вставьте его в Telegram и отправьте.";
+    if (attempt !== copyAttempt) return;
+    applicationHandoff.dataset.state = copied ? "copied" : "manual";
+    handoffStatus.textContent = copied
+      ? "Анкета скопирована"
+      : "Скопируйте анкету вручную";
+    if (!copied) {
+      handoffStatus.textContent += ". Выделите весь текст ниже и выберите «Скопировать».";
+    } else {
+      document.querySelector("#open-telegram").focus({ preventScroll: true });
+    }
+    requestAnimationFrame(() => { if (attempt === copyAttempt) revealHandoff(); });
   };
   document.querySelector("#copy-application")?.addEventListener("click", copyApplication);
 
@@ -3433,7 +3477,10 @@ if (candidateForm) {
       field.removeAttribute("aria-invalid");
     });
     if (formStatus) formStatus.textContent = "";
-    if (applicationHandoff instanceof HTMLElement) applicationHandoff.hidden = true;
+    copyAttempt++;
+    applicationHandoff.hidden = true;
+    applicationMessage.value = "";
+    handoffStatus.textContent = "";
   };
 
   candidateForm.addEventListener("input", clearFieldState);
@@ -3491,23 +3538,21 @@ if (candidateForm) {
       `Креатив: ${get("utm_content") || "Не указан"}`
     ].join("\n");
 
-    if (window.self !== window.top) {
-      window.parent.postMessage({ type: "annaelle-career-lead" }, "*");
-    } else if (typeof window.fbq === "function") {
-      window.fbq("track", "Lead", {
-        content_name: "Annaelle Sales Manager Application",
-        content_category: "Recruitment - Sales"
-      });
-    }
-
-    if (formStatus) formStatus.textContent = "Анкета готова. Проверьте её в Telegram и отправьте.";
-    const telegramUrl = `https://t.me/annaelle_hr_bot?text=${encodeURIComponent(message)}`;
-    if (applicationMessage instanceof HTMLTextAreaElement) applicationMessage.value = message;
-    if (applicationHandoff instanceof HTMLElement) applicationHandoff.hidden = false;
-    if (openTelegram instanceof HTMLAnchorElement) openTelegram.href = telegramUrl;
+    // Keep the entire application local. Only a fixed, short bot URL leaves the page.
+    applicationMessage.value = message;
+    applicationHandoff.hidden = false;
     copyApplication();
-    try { window.open(telegramUrl, "_blank", "noopener,noreferrer"); } catch {
-      if (formStatus) formStatus.textContent = "Анкета готова. Нажмите «Открыть Telegram» ниже и отправьте её.";
+
+    if (!leadTracked) {
+      leadTracked = true;
+      if (window.self !== window.top) {
+        window.parent.postMessage({ type: "annaelle-career-lead" }, "*");
+      } else if (typeof window.fbq === "function") {
+        window.fbq("track", "Lead", {
+          content_name: "Annaelle Sales Manager Application",
+          content_category: "Recruitment - Sales"
+        });
+      }
     }
   });
 }
